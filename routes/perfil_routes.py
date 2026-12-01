@@ -24,6 +24,9 @@ FONTES_VALIDAS = (90, 100, 115, 130)
 TEMAS_VALIDOS = ('claro', 'escuro')
 ESPACAMENTOS_VALIDOS = ('normal', 'amplo')
 USUARIO_REGEX = re.compile(r"^[A-Za-z0-9._-]{3,30}$")
+# Emblemas que o site oferece como ícone de perfil (imagens em assets/icons/<codigo>.webp do site)
+AVATARES_VALIDOS = ('protagonista', 'protagonista-f', 'guardiao-do-tempo',
+                    'jovem-mago', 'jovem-mago-afro', 'garota-magica')
 
 # Tentativas erradas de "senha atual" por usuário (evita adivinhar a senha de uma sessão aberta)
 _falhas_senha = {}
@@ -107,6 +110,7 @@ def ler_perfil():
         "email": linha.get('email'),
         "fase_jogo": fase,
         "criado_em": linha.get('created_at'),
+        "avatar": linha.get('avatar'),
     }), 200
 
 
@@ -152,9 +156,17 @@ def atualizar_perfil():
                 return _erro("Informe um e-mail em um formato válido (ex.: usuario@email.com).", 400)
             mudancas['email'] = novo_email
 
+    if 'avatar' in dados:
+        avatar = dados.get('avatar')
+        if avatar not in AVATARES_VALIDOS:
+            return _erro("Escolha um dos ícones disponíveis.", 400)
+        if avatar != atual.get('avatar'):
+            mudancas['avatar'] = avatar
+
     if not mudancas:
         return jsonify({"status": "success", "message": "Nada para alterar.",
-                        "nome": atual.get('nome'), "user": atual.get('user'), "email": atual.get('email')}), 200
+                        "nome": atual.get('nome'), "user": atual.get('user'), "email": atual.get('email'),
+                        "avatar": atual.get('avatar')}), 200
 
     # trocar o login ou o e-mail muda a forma de entrar na conta: exige a senha atual
     if 'user' in mudancas or 'email' in mudancas:
@@ -188,7 +200,8 @@ def atualizar_perfil():
         session['user'] = mudancas['user']
     novo = {**atual, **mudancas}
     return jsonify({"status": "success", "message": "Perfil atualizado.",
-                    "nome": novo.get('nome'), "user": novo.get('user'), "email": novo.get('email')}), 200
+                    "nome": novo.get('nome'), "user": novo.get('user'), "email": novo.get('email'),
+                    "avatar": novo.get('avatar')}), 200
 
 
 # ─── Senha ───────────────────────────────────────────────────────────────

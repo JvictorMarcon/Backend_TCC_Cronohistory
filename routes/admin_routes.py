@@ -128,6 +128,7 @@ def admin_usuarios():
             "fase_jogo": u.get('fase_jogo') if u.get('fase_jogo') is not None else u.get('fase_quiz'),
             "created_at": u.get('created_at'),
             "senha_redefinida_em": u.get('senha_redefinida_em'),
+            "avatar": u.get('avatar'),
             "protegido": _conta_admin(u),
         } for u in linhas]
 

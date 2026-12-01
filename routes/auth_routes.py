@@ -103,7 +103,8 @@ def login():
                     "user": usuario.get("user", user),
                     "nome": usuario.get("nome", user),
                     "role": role_final,
-                    "fase_jogo": fase_val
+                    "fase_jogo": fase_val,
+                    "avatar": usuario.get("avatar")
                 }
             }), 200
         else:

@@ -244,7 +244,7 @@ def aquecer():
         print(f"Aviso: pré-aquecimento falhou ({erro})")
 
 
-COLUNAS_LOGIN = ("id", "user", "senha", "nome", "perfil", "role", "fase_jogo", "fase_quiz", "senha_redefinida_em")
+COLUNAS_LOGIN = ("id", "user", "senha", "nome", "perfil", "role", "fase_jogo", "fase_quiz", "senha_redefinida_em", "avatar")
 
 
 def colunas_login(tabela):

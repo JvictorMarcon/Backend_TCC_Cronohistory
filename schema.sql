@@ -21,7 +21,8 @@ CREATE TABLE public.usuario (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     reset_codigo VARCHAR(255),
     reset_codigo_expira TIMESTAMPTZ,
-    senha_redefinida_em TIMESTAMPTZ  -- preenchida quando o administrador redefine a senha (migracoes/002)
+    senha_redefinida_em TIMESTAMPTZ,  -- preenchida quando o administrador redefine a senha (migracoes/002)
+    avatar VARCHAR(40)                -- emblema escolhido no perfil (migracoes/003)
 );
 CREATE INDEX idx_usuario_user ON public.usuario("user");
 
