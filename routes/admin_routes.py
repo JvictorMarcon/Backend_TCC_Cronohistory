@@ -130,6 +130,8 @@ def admin_usuarios():
             "senha_redefinida_em": u.get('senha_redefinida_em'),
             "avatar": u.get('avatar'),
             "protegido": _conta_admin(u),
+            # None = a coluna ainda não existe no banco (falta a migração 004)
+            "jogo_liberado": u.get('jogo_liberado') if 'jogo_liberado' in u else None,
         } for u in linhas]
 
         # Ordena por data de cadastro mais recente
@@ -167,6 +169,28 @@ def admin_redefinir_senha(uid):
     except Exception as e:
         print("admin_redefinir_senha:", e, flush=True)
         return jsonify({"status": "error", "message": "Não foi possível redefinir a senha agora."}), 500
+
+
+@admin_bp.route('/admin/usuarios/<int:uid>/jogo-liberado', methods=['PATCH'])
+@requer_sessao_adm
+def admin_jogo_liberado(uid):
+    """Liga/desliga o jogo inteiro liberado (fases, skins, diário e conquistas) para uma conta."""
+    dados = request.get_json(silent=True) or {}
+    if not isinstance(dados.get('liberado'), bool):
+        return jsonify({"status": "error", "message": "Informe 'liberado': true ou false."}), 400
+    try:
+        alvo = _linha_por_id(uid)
+        if not alvo:
+            return jsonify({"status": "error", "message": "Usuário não encontrado."}), 404
+        supabase.table(tabela_usuarios()).update({"jogo_liberado": dados['liberado']}).eq('id', uid).execute()
+        return jsonify({"status": "success", "message": "Jogo liberado." if dados['liberado'] else "Jogo volta a seguir a campanha.",
+                        "usuario": {"id": alvo.get('id'), "user": alvo.get('user'), "jogo_liberado": dados['liberado']}}), 200
+    except Exception as e:
+        if 'jogo_liberado' in str(e):
+            return jsonify({"status": "error", "codigo": "tabela_ausente",
+                            "message": "Rode a migração 004 no Supabase para usar esta opção."}), 503
+        print("admin_jogo_liberado:", e, flush=True)
+        return jsonify({"status": "error", "message": "Não foi possível alterar agora."}), 500
 
 
 @admin_bp.route('/admin/usuarios/<int:uid>', methods=['DELETE'])

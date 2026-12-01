@@ -11,6 +11,7 @@ from routes.admin_routes import admin_bp
 from routes.eventos_routes import eventos_bp
 from routes.imagens_routes import imagens_bp
 from routes.perfil_routes import perfil_bp
+from routes.jogo_routes import jogo_bp
 
 # Inicializa o Flask
 app = Flask(__name__)
@@ -48,6 +49,7 @@ app.register_blueprint(admin_bp)
 app.register_blueprint(eventos_bp)
 app.register_blueprint(imagens_bp)
 app.register_blueprint(perfil_bp)
+app.register_blueprint(jogo_bp)
 
 
 @app.route('/health', methods=['GET', 'HEAD'])
