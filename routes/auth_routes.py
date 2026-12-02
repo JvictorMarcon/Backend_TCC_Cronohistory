@@ -10,7 +10,7 @@ EMAIL_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 # Nome: letras (incluindo acentuadas), espaço, hífen e apóstrofo — sem números/símbolos.
 NOME_REGEX = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$")
 
-from auth import gerar_token, gerar_codigo_reset
+from auth import gerar_token, gerar_codigo_reset, gerar_token_usuario
 from helpers import (
     supabase,
     tabela_usuarios,
@@ -96,6 +96,8 @@ def login():
             return jsonify({
                 "status": "success",
                 "message": "Login realizado com sucesso!",
+                # usado quando o navegador bloqueia o cookie de sessão (celulares)
+                "token": gerar_token_usuario(usuario.get('id'), session['user'], session['nome'], role_final, fase_val),
                 "role": role_final,
                 "senha_redefinida": bool(usuario.get("senha_redefinida_em")),
                 "user": {
@@ -250,6 +252,7 @@ def cadastro():
         return jsonify({
             "status": "success",
             "message": "Usuário cadastrado com sucesso!",
+            "token": gerar_token_usuario(novo_id, user, nome, "aluno", 1),
             "role": "aluno",
             "user": {"id": novo_id, "user": user, "nome": nome, "role": "aluno", "perfil": "aluno", "fase_jogo": 1}
         }), 201

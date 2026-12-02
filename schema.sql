@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS public.usuario CASCADE;
 DROP TABLE IF EXISTS public.imagens CASCADE;
 DROP TABLE IF EXISTS public.favoritos CASCADE;
 DROP TABLE IF EXISTS public.preferencias CASCADE;
+DROP TABLE IF EXISTS public.progresso_jogo CASCADE;
 
 -- 1. TABELA DE USUÁRIOS
 CREATE TABLE public.usuario (
@@ -22,7 +23,8 @@ CREATE TABLE public.usuario (
     reset_codigo VARCHAR(255),
     reset_codigo_expira TIMESTAMPTZ,
     senha_redefinida_em TIMESTAMPTZ,  -- preenchida quando o administrador redefine a senha (migracoes/002)
-    avatar VARCHAR(40)                -- emblema escolhido no perfil (migracoes/003)
+    avatar VARCHAR(40),               -- emblema escolhido no perfil (migracoes/003)
+    jogo_liberado BOOLEAN NOT NULL DEFAULT FALSE  -- jogo inteiro liberado (migracoes/004)
 );
 CREATE INDEX idx_usuario_user ON public.usuario("user");
 
@@ -64,6 +66,15 @@ CREATE INDEX IF NOT EXISTS idx_favoritos_usuario ON public.favoritos(usuario_id)
 
 CREATE TABLE IF NOT EXISTS public.preferencias (
     usuario_id BIGINT PRIMARY KEY REFERENCES public.usuario(id) ON DELETE CASCADE,
+    dados JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 6. PROGRESSO DO JOGO por usuário (mesmo conteúdo de migracoes/004_progresso_jogo.sql)
+CREATE TABLE IF NOT EXISTS public.progresso_jogo (
+    usuario_id BIGINT PRIMARY KEY REFERENCES public.usuario(id) ON DELETE CASCADE,
+    fase_maxima INT NOT NULL DEFAULT 1 CHECK (fase_maxima BETWEEN 1 AND 21),
+    conquistas JSONB NOT NULL DEFAULT '{}'::jsonb,
     dados JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -201,3 +212,6 @@ CREATE POLICY "Permitir tudo na tabela evento" ON public.evento FOR ALL USING (t
 
 DROP POLICY IF EXISTS "Permitir tudo na tabela imagens" ON public.imagens;
 CREATE POLICY "Permitir tudo na tabela imagens" ON public.imagens FOR ALL USING (true) WITH CHECK (true);
+ALTER TABLE public.progresso_jogo ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Permitir tudo na tabela progresso_jogo" ON public.progresso_jogo;
+CREATE POLICY "Permitir tudo na tabela progresso_jogo" ON public.progresso_jogo FOR ALL USING (true) WITH CHECK (true);

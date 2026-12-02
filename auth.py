@@ -110,6 +110,51 @@ def gerar_senha_temporaria(tamanho=8):
 
 
 # ==========================
+# TOKEN DOS USUÁRIOS (alunos e contas do banco)
+# ==========================
+# O site fica na Vercel e a API no Render: em vários celulares (Safari/iPhone,
+# Chrome com cookies de terceiros bloqueados, modo anônimo) o cookie de sessão
+# não é enviado e as rotas respondiam 401 ("não foi possível confirmar sua sessão"),
+# por exemplo ao trocar a foto do perfil. Por isso o login também devolve um token,
+# o site o envia em `Authorization: Bearer ...` e, quando o cookie não chega,
+# `sessao_por_token` (antes de cada requisição) monta a sessão a partir dele.
+DIAS_TOKEN_USUARIO = 7
+
+
+def gerar_token_usuario(usuario_id, user, nome, role="aluno", fase_jogo=1):
+    payload = {
+        "tipo": "usuario",
+        "id": usuario_id,
+        "user": user,
+        "nome": nome,
+        "role": role,
+        "fase_jogo": fase_jogo,
+        "exp": datetime.now(timezone.utc) + timedelta(days=DIAS_TOKEN_USUARIO),
+    }
+    return jwt.encode(payload, current_app.config["SECRET_KEY"], algorithm="HS256")
+
+
+def sessao_por_token():
+    """Roda antes de cada requisição: sem cookie de sessão, usa o token do usuário (se válido)."""
+    if 'user' in session:
+        return
+    partes = request.headers.get("Authorization", "").split()
+    if len(partes) != 2 or partes[0] != "Bearer":
+        return
+    try:
+        dados = jwt.decode(partes[1], current_app.config["SECRET_KEY"], algorithms=["HS256"])
+    except jwt.InvalidTokenError:  # expirado, adulterado, "sessao_ativa" etc.
+        return
+    if dados.get("tipo") != "usuario" or not dados.get("user"):
+        return
+    session['user'] = dados.get('user')
+    session['role'] = dados.get('role') or 'aluno'
+    session['nome'] = dados.get('nome') or dados.get('user')
+    session['id'] = dados.get('id')
+    session['fase_jogo'] = dados.get('fase_jogo')
+
+
+# ==========================
 # ADMINISTRADOR AUTENTICADO (sessão OU token)
 # ==========================
 def admin_autenticado():

@@ -6,6 +6,7 @@ from flasgger import Swagger
 
 import threading
 from helpers import FRONTEND_ORIGINS, aquecer
+from auth import sessao_por_token
 from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp
 from routes.eventos_routes import eventos_bp
@@ -35,6 +36,10 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "chronohistory_secret_2025")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = os.getenv("SESSION_COOKIE_SAMESITE", "None")
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("SESSION_COOKIE_SECURE", "true").lower() == "true"
+
+# Celulares que bloqueiam o cookie de sessão (site e API em domínios diferentes):
+# a sessão vem do token enviado no cabeçalho Authorization (ver auth.sessao_por_token).
+app.before_request(sessao_por_token)
 
 # Versão do OPEN API
 app.config['SWAGGER'] = {

@@ -14,6 +14,7 @@ from functools import wraps
 
 from flask import Blueprint, request, jsonify, session
 
+from auth import gerar_token_usuario
 from helpers import supabase, tabela_usuarios, senha_confere, gerar_hash_senha, usuario_reservado, limpar_aviso_senha
 from routes.auth_routes import NOME_REGEX, EMAIL_REGEX
 
@@ -199,9 +200,14 @@ def atualizar_perfil():
     if 'user' in mudancas:
         session['user'] = mudancas['user']
     novo = {**atual, **mudancas}
-    return jsonify({"status": "success", "message": "Perfil atualizado.",
-                    "nome": novo.get('nome'), "user": novo.get('user'), "email": novo.get('email'),
-                    "avatar": novo.get('avatar')}), 200
+    resposta = {"status": "success", "message": "Perfil atualizado.",
+                "nome": novo.get('nome'), "user": novo.get('user'), "email": novo.get('email'),
+                "avatar": novo.get('avatar')}
+    # nome/usuário mudaram: token novo, para o celular sem cookie continuar com os dados certos
+    if 'nome' in mudancas or 'user' in mudancas:
+        resposta["token"] = gerar_token_usuario(uid, session.get('user'), session.get('nome'),
+                                                session.get('role') or 'aluno', session.get('fase_jogo'))
+    return jsonify(resposta), 200
 
 
 # ─── Senha ───────────────────────────────────────────────────────────────
